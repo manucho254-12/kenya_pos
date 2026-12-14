@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import daterange %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+{{ daterange(start, end) }}
+<p><a class="btn" href="{{ url_for('finance.export_csv', **{'from': start, 'to': end}) }}">Download sales CSV</a>
+   <button type="button" class="btn" data-print>Print report</button></p>
+<section class="stats">
+  <div class="stat"><span>Sales</span><strong>{{ r.head.total|kes }}</strong><small>{{ r.head.n }} receipts</small></div>
+  <div class="stat"><span>VAT collected</span><strong>{{ r.head.vat|kes }}</strong></div>
+  <div class="stat"><span>Discounts given</span><strong>{{ r.head.discount|kes }}</strong></div>
+  <div class="stat"><span>Estimated profit</span><strong>{{ r.profit|kes }}</strong></div>
+</section>
+<div class="grid two">
+  <div class="card">
+    <h2>Profit and loss</h2>
+    <table>
+      <tr><td>Sales excluding VAT</td><td class="num">{{ r.net|kes }}</td></tr>
+      <tr><td>Cost of goods and services</td><td class="num">-{{ r.cogs|kes }}</td></tr>
+      <tr><td>Staff commission</td><td class="num">-{{ r.commission|kes }}</td></tr>
+      {% for e in r.expenses %}<tr><td>{{ e.category }}</td><td class="num">-{{ e.total|kes }}</td></tr>{% endfor %}
+      <tr class="grand"><td>Profit</td><td class="num">{{ r.profit|kes }}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>By payment method</h2>
+    <table>{% for m in r.methods %}<tr><td>{{ m.method|title }}</td><td class="num">{{ m.total|kes }}</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card">
+    <h2>Top sellers</h2>
+    <table>{% for t in r.top %}<tr><td>{{ t.name }}</td><td class="num">{{ t.qty|qty }}</td><td class="num">{{ t.total|kes }}</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card">
+    <h2>Staff performance</h2>
+    <table>
+      <tr><th>Staff</th><th class="num">Items</th><th class="num">Sales</th><th class="num">Commission</th></tr>
+      {% for s in r.staff %}<tr><td>{{ s.full_name }}</td><td class="num">{{ s.jobs }}</td><td class="num">{{ s.total|kes }}</td><td class="num">{{ s.commission|kes }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

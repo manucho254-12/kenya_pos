@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field %}
+{% block title %}Cash shift{% endblock %}
+{% block content %}
+<h1>Cash shift</h1>
+{% if current %}
+<section class="stats">
+  <div class="stat"><span>Opened</span><strong>{{ current.opened_at|when }}</strong></div>
+  <div class="stat"><span>Opening float</span><strong>{{ current.opening_cash|kes }}</strong></div>
+  <div class="stat"><span>Expected in drawer</span><strong>{{ expected|kes }}</strong></div>
+</section>
+<form method="post" class="card form-grid" data-confirm="Close this shift?">
+  {{ csrf(csrf_token()) }}
+  <input type="hidden" name="action" value="close">
+  {{ field('Cash counted (KES)', 'counted_cash', 'number', required=true, step='0.01') }}
+  {{ field('Note', 'note') }}
+  <button class="btn primary">Close shift</button>
+</form>
+<div class="card table-wrap">
+  <h2>Cash movements</h2>
+  <table>
+    {% for m in moves %}<tr><td>{{ m.created_at|when }}</td><td>{{ m.reason }}</td><td class="num">{{ m.amount|kes }}</td></tr>
+    {% else %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% else %}
+<form method="post" class="card form-grid">
+  {{ csrf(csrf_token()) }}
+  <input type="hidden" name="action" value="open">
+  {{ field('Opening cash float (KES)', 'opening_cash', 'number', value=0, required=true, step='0.01') }}
+  <button class="btn primary">Open shift</button>
+</form>
+{% endif %}
+<div class="card table-wrap">
+  <h2>History</h2>
+  <table>
+    <tr><th>Staff</th><th>Opened</th><th>Closed</th><th class="num">Expected</th><th class="num">Counted</th><th class="num">Difference</th></tr>
+    {% for s in history %}
+    <tr><td>{{ s.full_name }}</td><td>{{ s.opened_at|when }}</td><td>{{ s.closed_at|when }}</td>
+      {% if s.closed_at %}
+      <td class="num">{{ s.expected_cash|kes }}</td><td class="num">{{ s.counted_cash|kes }}</td>
+      <td class="num {{ 'warn' if s.counted_cash != s.expected_cash }}">{{ (s.counted_cash - s.expected_cash)|kes }}</td>
+      {% else %}<td colspan="3" class="muted">Still open</td>{% endif %}
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field, badge %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block content %}
+<h1>{{ customer.name }}</h1>
+<section class="stats">
+  <div class="stat"><span>Owes</span><strong>{{ customer.balance|kes }}</strong></div>
+  <div class="stat"><span>Loyalty points</span><strong>{{ customer.points }}</strong></div>
+</section>
+{% if customer.balance > 0 and user.role != 'attendant' %}
+<form method="post" action="{{ url_for('customers.pay_debt', customer_id=customer.id) }}" class="card form-grid">
+  {{ csrf(csrf_token()) }}
+  {{ field('Amount paid', 'amount', 'number', required=true, step='0.01') }}
+  <label>Method <select name="method"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="card">Card</option></select></label>
+  {{ field('M-Pesa code / reference', 'reference') }}
+  <button class="btn primary">Record payment</button>
+</form>
+{% endif %}
+<form method="post" class="card form-grid">
+  {{ csrf(csrf_token()) }}
+  {{ field('Name', 'name', value=customer.name, required=true) }}
+  {{ field('Phone', 'phone', 'tel', value=customer.phone, required=true) }}
+  {{ field('Email', 'email', 'email', value=customer.email) }}
+  {{ field('KRA PIN', 'kra_pin', value=customer.kra_pin) }}
+  {{ field('Notes', 'notes', value=customer.notes) }}
+  <button class="btn">Save changes</button>
+</form>
+<div class="grid two">
+  <div class="card table-wrap">
+    <h2>Purchases</h2>
+    <table>
+      {% for s in sales %}
+      <tr><td><a href="{{ url_for('pos.receipt', sale_id=s.id) }}">#{{ s.id }}</a></td><td>{{ s.created_at|when }}</td><td class="num">{{ s.total|kes }}</td><td>{{ badge(s.status) }}</td></tr>
+      {% else %}<tr><td class="muted">No purchases yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card table-wrap">
+    <h2>Debt payments</h2>
+    <table>
+      {% for p in repayments %}
+      <tr><td>{{ p.created_at|when }}</td><td>{{ p.method }} {{ p.reference }}</td><td class="num">{{ p.amount|kes }}</td></tr>
+      {% else %}<tr><td class="muted">None.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

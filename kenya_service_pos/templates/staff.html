@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<h1>Staff</h1>
+<form method="post" class="card form-grid">
+  {{ csrf(csrf_token()) }}
+  {{ field('Full name', 'full_name', required=true) }}
+  {{ field('Username', 'username', required=true) }}
+  {{ field('Password', 'password', 'password', required=true) }}
+  <label>Role <select name="role">{% for r in roles %}<option {{ 'selected' if r == 'cashier' }}>{{ r }}</option>{% endfor %}</select></label>
+  {{ field('Phone', 'phone', 'tel') }}
+  {{ field('Commission % on services', 'commission_rate', 'number', value=0, step='0.01') }}
+  <button class="btn primary">Add staff</button>
+</form>
+<div class="card table-wrap">
+  <table>
+    <tr><th>Name</th><th>Username</th><th>Role</th><th class="num">Commission</th><th>Active</th></tr>
+    {% for p in people %}
+    <tr><td><a href="{{ url_for('admin.edit_staff', user_id=p.id) }}">{{ p.full_name }}</a></td><td>{{ p.username }}</td><td>{{ p.role }}</td><td class="num">{{ p.commission_rate|qty }}%</td><td>{{ 'Yes' if p.active else 'No' }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

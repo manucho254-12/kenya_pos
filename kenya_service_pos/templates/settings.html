@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Business settings</h1>
+<form method="post" class="card stack narrow">
+  {{ csrf(csrf_token()) }}
+  {{ field('Business name', 'business_name', value=values.business_name, required=true) }}
+  {{ field('Address', 'address', value=values.address) }}
+  {{ field('Phone', 'phone', value=values.phone) }}
+  {{ field('KRA PIN', 'kra_pin', value=values.kra_pin) }}
+  {{ field('M-Pesa Till / Paybill', 'till_number', value=values.till_number) }}
+  <label class="check"><input type="checkbox" name="vat_registered" {{ 'checked' if values.vat_registered == '1' }}> VAT registered (prices include VAT)</label>
+  {{ field('VAT rate %', 'vat_rate', 'number', value=values.vat_rate, step='0.01') }}
+  {{ field('Cashier discount limit %', 'max_cashier_discount', 'number', value=values.max_cashier_discount, step='0.01') }}
+  {{ field('KES spent per loyalty point', 'points_per_kes', 'number', value=values.points_per_kes, step='1') }}
+  {{ field('Receipt footer', 'receipt_footer', value=values.receipt_footer) }}
+  <button class="btn primary">Save settings</button>
+</form>
+{% endblock %}

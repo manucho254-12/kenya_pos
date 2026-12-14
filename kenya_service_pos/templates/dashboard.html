@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Today</h1>
+{% if not shift and user.role != 'attendant' %}
+  <div class="flash error">Your cash shift is closed. <a href="{{ url_for('finance.shifts') }}">Open it</a> to start selling.</div>
+{% endif %}
+<section class="stats">
+  <div class="stat"><span>Sales today</span><strong>{{ totals.total|kes }}</strong><small>{{ totals.n }} receipts</small></div>
+  <div class="stat"><span>Open job orders</span><strong>{{ open_jobs }}</strong></div>
+  <div class="stat"><span>Bookings today</span><strong>{{ bookings|length }}</strong></div>
+  <div class="stat"><span>Customer debts (deni)</span><strong>{{ debt|kes }}</strong></div>
+</section>
+<section class="grid two">
+  <div class="card">
+    <h2>Last 7 days</h2>
+    <div class="bars">
+      {% for d in week %}
+      <div class="bar" title="{{ d.total|kes }}">
+        <div class="fill" style="height: {{ (d.total / peak * 100)|round(1) }}%"></div>
+        <span>{{ d.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Payments today</h2>
+    <table>
+      {% for m in by_method %}<tr><td>{{ m.method|title }}</td><td class="num">{{ m.total|kes }}</td></tr>
+      {% else %}<tr><td class="muted">No payments yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Upcoming today</h2>
+    <table>
+      {% for b in bookings %}<tr><td>{{ b.starts_at|when }}</td><td>{{ b.customer }}</td><td>{{ b.service }}</td></tr>
+      {% else %}<tr><td class="muted">No bookings today.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Low stock</h2>
+    <table>
+      {% for i in low_stock %}<tr><td>{{ i.name }}</td><td class="num warn">{{ i.stock|qty }} left</td></tr>
+      {% else %}<tr><td class="muted">Stock levels are fine.</td></tr>{% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

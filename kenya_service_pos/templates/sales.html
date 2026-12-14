@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import daterange, badge %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<h1>Sales</h1>
+{{ daterange(start, end) }}
+<div class="card table-wrap">
+  <table>
+    <tr><th>#</th><th>When</th><th>Customer</th><th>Cashier</th><th class="num">Total</th><th>Status</th></tr>
+    {% for s in sales %}
+    <tr>
+      <td><a href="{{ url_for('pos.receipt', sale_id=s.id) }}">{{ s.id }}</a></td>
+      <td>{{ s.created_at|when }}</td><td>{{ s.customer or 'Walk-in' }}</td><td>{{ s.cashier }}</td>
+      <td class="num">{{ s.total|kes }}</td><td>{{ badge(s.status) }}</td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">No sales in this period.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

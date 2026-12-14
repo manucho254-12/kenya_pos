@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field, daterange %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<h1>Expenses</h1>
+<form method="post" class="card form-grid">
+  {{ csrf(csrf_token()) }}
+  <label>Category <select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+  {{ field('Description', 'description', required=true) }}
+  {{ field('Amount (KES)', 'amount', 'number', required=true, step='0.01') }}
+  <label>Paid from <select name="method">
+    <option value="drawer">Cash drawer</option>
+    {% if user.role != 'cashier' %}<option value="cash">Other cash</option><option value="mpesa">M-Pesa</option><option value="bank">Bank</option>{% endif %}
+  </select></label>
+  <button class="btn primary">Record expense</button>
+</form>
+{{ daterange(start, end) }}
+<div class="card table-wrap">
+  <h2>Total: {{ total|kes }}</h2>
+  <table>
+    <tr><th>When</th><th>Category</th><th>Description</th><th>Method</th><th>By</th><th class="num">Amount</th></tr>
+    {% for e in expenses %}<tr><td>{{ e.created_at|when }}</td><td>{{ e.category }}</td><td>{{ e.description }}</td><td>{{ e.method }}</td><td>{{ e.full_name }}</td><td class="num">{{ e.amount|kes }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No expenses in this period.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

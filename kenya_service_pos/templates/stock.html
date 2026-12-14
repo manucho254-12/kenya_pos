@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field, picker %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<h1>Stock</h1>
+<section class="stats"><div class="stat"><span>Stock value at cost</span><strong>{{ value|kes }}</strong></div></section>
+<form method="post" class="card form-grid">
+  {{ csrf(csrf_token()) }}
+  {{ picker('Product', 'item_id', products) }}
+  <label>Action <select name="reason">
+    <option value="purchase">Received from supplier</option>
+    <option value="used">Used in a service</option>
+    <option value="damage">Damaged / expired</option>
+    <option value="count">Stock take (set actual count)</option>
+  </select></label>
+  {{ field('Quantity', 'quantity', 'number', required=true, step='0.01') }}
+  {{ field('Unit cost (purchases)', 'unit_cost', 'number', step='0.01') }}
+  {{ picker('Supplier', 'supplier_id', suppliers, optional=true) }}
+  {{ field('Invoice / note', 'reference') }}
+  <button class="btn primary">Update stock</button>
+</form>
+<div class="grid two">
+  <div class="card table-wrap">
+    <h2>On hand</h2>
+    <table>
+      {% for p in products %}
+      <tr><td>{{ p.name }}</td><td class="num {{ 'warn' if p.stock <= p.reorder_level }}">{{ p.stock|qty }}</td></tr>
+      {% else %}<tr><td class="muted">No products yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card table-wrap">
+    <h2>Recent movements</h2>
+    <table>
+      {% for m in moves %}
+      <tr><td>{{ m.created_at|when }}</td><td>{{ m.item }}<br><small>{{ m.reason }} {{ m.reference }} {{ m.supplier or '' }} · {{ m.who }}</small></td><td class="num">{{ m.quantity|qty }}</td></tr>
+      {% else %}<tr><td class="muted">No movements.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

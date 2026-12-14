@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Receipt #{{ sale.id }}{% endblock %}
+{% block content %}
+<div class="receipt" id="receipt">
+  <h2>{{ biz.business_name }}</h2>
+  <p>{{ biz.address }}<br>Tel: {{ biz.phone }}
+    {% if biz.kra_pin %}<br>PIN: {{ biz.kra_pin }}{% endif %}
+    {% if biz.till_number %}<br>M-Pesa Till: {{ biz.till_number }}{% endif %}</p>
+  {% if sale.status == 'void' %}<p class="void">VOID - {{ sale.void_reason }}</p>{% endif %}
+  <p>Receipt #{{ sale.id }}<br>{{ sale.created_at|when }}<br>Served by {{ sale.cashier }}
+    {% if sale.customer %}<br>Customer: {{ sale.customer }}{% endif %}
+    {% if sale.customer_pin %}<br>Customer PIN: {{ sale.customer_pin }}{% endif %}</p>
+  <table>
+    {% for l in lines %}
+    <tr><td>{{ l.name }}<br><small>{{ l.quantity|qty }} × {{ l.price|kes }}</small></td><td class="num">{{ l.line_total|kes }}</td></tr>
+    {% endfor %}
+    <tr><td>Subtotal</td><td class="num">{{ sale.subtotal|kes }}</td></tr>
+    {% if sale.discount %}<tr><td>Discount</td><td class="num">-{{ sale.discount|kes }}</td></tr>{% endif %}
+    <tr class="grand"><td>TOTAL</td><td class="num">{{ sale.total|kes }}</td></tr>
+    {% if sale.vat %}<tr><td>Includes VAT</td><td class="num">{{ sale.vat|kes }}</td></tr>{% endif %}
+    {% for p in payments %}
+    <tr><td>{{ 'Pay later' if p.method == 'credit' else p.method|title }} {{ p.reference }}</td><td class="num">{{ p.amount|kes }}</td></tr>
+    {% endfor %}
+    {% if sale.change_given %}<tr><td>Change given</td><td class="num">{{ sale.change_given|kes }}</td></tr>{% endif %}
+  </table>
+  <p>{{ biz.receipt_footer }}</p>
+  <p><small>This is not a KRA eTIMS tax invoice.</small></p>
+</div>
+<div class="row no-print">
+  <button type="button" class="btn primary" data-print>Print</button>
+  <a class="btn" href="{{ url_for('pos.screen') }}">New sale</a>
+  {% if sale.customer_phone %}
+  <a class="btn" target="_blank" rel="noopener"
+     href="https://wa.me/{{ sale.customer_phone }}?text={{ ('Receipt #' ~ sale.id ~ ' from ' ~ biz.business_name ~ ': ' ~ (sale.total|kes) ~ '. ' ~ biz.receipt_footer)|urlencode }}">Send on WhatsApp</a>
+  {% endif %}
+</div>
+{% if sale.status == 'paid' and user.role in ('admin', 'manager') %}
+<form method="post" action="{{ url_for('pos.void', sale_id=sale.id) }}" class="card toolbar no-print" data-confirm="Void this sale?">
+  {{ csrf(csrf_token()) }}
+  <input name="reason" placeholder="Reason for voiding" required>
+  <button class="btn danger">Void sale</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Sell{% endblock %}
+{% block content %}
+<div class="pos">
+  <section>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search services and products…">
+      <select id="category">
+        <option value="">All categories</option>
+        {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <section class="card cart">
+    <h2>Current sale</h2>
+    <label>Customer
+      <select id="customer">
+        <option value="">Walk-in customer</option>
+        {% for c in customers %}<option value="{{ c.id }}" data-phone="{{ c.phone }}">{{ c.name }} · {{ c.phone }}</option>{% endfor %}
+      </select>
+    </label>
+    <div id="lines"></div>
+    <label>Discount (KES) <input type="number" id="discount" min="0" step="1" value="0"></label>
+    <div class="totals">
+      <div><span>Subtotal</span><span id="subtotal">0.00</span></div>
+      <div class="grand"><span>Total (KES)</span><span id="total">0.00</span></div>
+    </div>
+    <h3>Payment</h3>
+    <div id="payments"></div>
+    <div class="row">
+      <button type="button" class="btn" data-pay="cash">+ Cash</button>
+      <button type="button" class="btn" data-pay="mpesa">+ M-Pesa</button>
+      <button type="button" class="btn" data-pay="card">+ Card</button>
+      <button type="button" class="btn" data-pay="credit">+ Pay later</button>
+    </div>
+    <div class="totals"><div><span id="due-label">Balance due</span><span id="due">0.00</span></div></div>
+    <p class="flash error hidden" id="pos-error"></p>
+    <button type="button" class="btn primary wide" id="checkout">Complete sale</button>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.POS = {
+    catalogue: {{ catalogue|tojson }},
+    staff: {{ staff|tojson }},
+    preload: {{ preload|tojson }},
+    stk: {{ stk|tojson }},
+    till: {{ biz.till_number|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='pos.js') }}"></script>
+{% endblock %}

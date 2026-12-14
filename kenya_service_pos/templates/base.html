@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>{% block title %}POS{% endblock %} | {{ biz.business_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if user %}
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">{{ biz.business_name }}</div>
+    {% set manager = user.role in ('admin', 'manager') %}
+    <nav>
+      {% macro link(endpoint, label) %}
+        <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint }}">{{ label }}</a>
+      {% endmacro %}
+      {{ link('main.dashboard', '📊 Dashboard') }}
+      {% if user.role != 'attendant' %}
+        {{ link('pos.screen', '🛒 Sell') }}
+        {{ link('pos.history', '🧾 Sales') }}
+        {{ link('finance.shifts', '💵 Cash shift') }}
+        {{ link('finance.expenses', '💸 Expenses') }}
+      {% endif %}
+      {{ link('operations.bookings', '📅 Bookings') }}
+      {{ link('operations.jobs', '🧰 Job orders') }}
+      {{ link('customers.index', '👥 Customers') }}
+      {% if manager %}
+        {{ link('catalogue.items', '🏷️ Services & products') }}
+        {{ link('catalogue.stock', '📦 Stock') }}
+        {{ link('catalogue.suppliers', '🚚 Suppliers') }}
+        {{ link('finance.reports', '📈 Reports') }}
+      {% endif %}
+      {% if user.role == 'admin' %}
+        {{ link('admin.staff', '🧑‍💼 Staff') }}
+        {{ link('admin.business_settings', '⚙️ Settings') }}
+        {{ link('admin.audit_log', '🔍 Audit log') }}
+      {% endif %}
+    </nav>
+  </aside>
+  <header class="topbar">
+    <button type="button" class="btn ghost" id="menu-toggle" aria-label="Menu">☰</button>
+    <span class="who">{{ user.full_name }} · {{ user.role }}</span>
+    <button type="button" class="btn ghost" id="theme-toggle">🌓 Theme</button>
+    <a class="btn ghost" href="{{ url_for('auth.password') }}">Password</a>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn ghost">Log out</button>
+    </form>
+  </header>
+  {% endif %}
+  <main class="{{ 'content' if user else 'centered' }}">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

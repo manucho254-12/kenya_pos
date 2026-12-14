@@ -1,0 +1,29 @@
+{% macro csrf(token) %}<input type="hidden" name="csrf" value="{{ token }}">{% endmacro %}
+
+{% macro field(label, name, type='text', value='', required=false, step=none) %}
+<label>{{ label }}
+  <input type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}"
+    {% if required %}required{% endif %} {% if step %}step="{{ step }}" min="0"{% endif %}>
+</label>
+{% endmacro %}
+
+{% macro picker(label, name, rows, key='name', optional=false) %}
+<label>{{ label }}
+  <select name="{{ name }}" {% if not optional %}required{% endif %}>
+    <option value="">{{ 'Anyone' if optional else 'Choose…' }}</option>
+    {% for row in rows %}
+      <option value="{{ row.id }}">{{ row[key] }}{% if row.phone %} · {{ row.phone }}{% endif %}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro daterange(start, end) %}
+<form class="toolbar" method="get">
+  <label>From <input type="date" name="from" value="{{ start }}"></label>
+  <label>To <input type="date" name="to" value="{{ end }}"></label>
+  <button class="btn">Show</button>
+</form>
+{% endmacro %}
+
+{% macro badge(status) %}<span class="badge {{ status }}">{{ status.replace('_', ' ') }}</span>{% endmacro %}

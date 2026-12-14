@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field, picker, badge %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<h1>Bookings</h1>
+<form method="post" class="card form-grid">
+  {{ csrf(csrf_token()) }}
+  {{ picker('Customer', 'customer_id', customers) }}
+  {{ picker('Service', 'item_id', services) }}
+  {{ picker('Staff', 'staff_id', staff, key='full_name', optional=true) }}
+  {{ field('Date and time', 'starts_at', 'datetime-local', required=true) }}
+  {{ field('Notes', 'notes') }}
+  <button class="btn primary">Book</button>
+</form>
+<div class="card table-wrap">
+  <table>
+    <tr><th>When</th><th>Customer</th><th>Service</th><th>Staff</th><th>Status</th><th>Actions</th></tr>
+    {% for b in bookings %}
+    <tr>
+      <td>{{ b.starts_at|when }}</td><td>{{ b.customer }}<br><small>{{ b.phone }}</small></td>
+      <td>{{ b.service }}<br><small>{{ b.notes }}</small></td><td>{{ b.staff or 'Anyone' }}</td><td>{{ badge(b.status) }}</td>
+      <td>
+        {% if b.status == 'booked' %}
+        <div class="row">
+          {% if user.role != 'attendant' %}<a class="btn" href="{{ url_for('pos.screen', booking_id=b.id) }}">Bill</a>{% endif %}
+          <form method="post" action="{{ url_for('operations.booking_status', booking_id=b.id) }}" class="row">
+            {{ csrf(csrf_token()) }}
+            <button class="btn" name="status" value="no_show">No show</button>
+            <button class="btn danger" name="status" value="cancelled">Cancel</button>
+          </form>
+        </div>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">No upcoming bookings.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<div class="card table-wrap">
+  <table>
+    <tr><th>When</th><th>Who</th><th>What happened</th></tr>
+    {% for a in rows %}<tr><td>{{ a.created_at|when }}</td><td>{{ a.full_name or '-' }}</td><td>{{ a.action }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

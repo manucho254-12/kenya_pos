@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field %}
+{% block title %}Edit staff{% endblock %}
+{% block content %}
+<h1>Edit {{ person.username }}</h1>
+<form method="post" class="card stack narrow">
+  {{ csrf(csrf_token()) }}
+  {{ field('Full name', 'full_name', value=person.full_name, required=true) }}
+  <label>Role <select name="role">{% for r in roles %}<option {{ 'selected' if r == person.role }}>{{ r }}</option>{% endfor %}</select></label>
+  {{ field('Phone', 'phone', 'tel', value=person.phone) }}
+  {{ field('Commission %', 'commission_rate', 'number', value=person.commission_rate, step='0.01') }}
+  {{ field('New password (leave empty to keep)', 'password', 'password') }}
+  <label class="check"><input type="checkbox" name="active" {{ 'checked' if person.active }}> Active</label>
+  <button class="btn primary">Save</button>
+</form>
+{% endblock %}

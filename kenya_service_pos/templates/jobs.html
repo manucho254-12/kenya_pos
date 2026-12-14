@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field, picker, badge %}
+{% block title %}Job orders{% endblock %}
+{% block content %}
+<h1>Job orders</h1>
+<p class="muted">Track work from drop-off to collection: car wash queue, laundry, repairs, tailoring.</p>
+<form method="post" class="card form-grid">
+  {{ csrf(csrf_token()) }}
+  {{ picker('Customer', 'customer_id', customers) }}
+  {{ picker('Service', 'item_id', services) }}
+  {{ picker('Assign to', 'staff_id', staff, key='full_name', optional=true) }}
+  {{ field('Description (plate no., items…)', 'description', required=true) }}
+  {{ field('Quantity', 'quantity', 'number', value=1, step='0.01') }}
+  {{ field('Due', 'due_at', 'datetime-local') }}
+  <button class="btn primary">Open job</button>
+</form>
+<p><a href="{{ url_for('operations.jobs', all=0 if show_all else 1) }}">{{ 'Show open jobs only' if show_all else 'Show all jobs' }}</a></p>
+<div class="card table-wrap">
+  <table>
+    <tr><th>#</th><th>Customer</th><th>Work</th><th>Staff</th><th>Due</th><th>Status</th><th>Actions</th></tr>
+    {% for j in jobs %}
+    <tr>
+      <td>{{ j.id }}</td><td>{{ j.customer }}<br><small>{{ j.phone }}</small></td>
+      <td>{{ j.service }} × {{ j.quantity|qty }}<br><small>{{ j.description }}</small></td>
+      <td>{{ j.staff or '-' }}</td><td>{{ j.due_at|when }}</td><td>{{ badge(j.status) }}</td>
+      <td>
+        <div class="row">
+          {% for next in flow.get(j.status, ()) %}
+          <form method="post" action="{{ url_for('operations.job_status', job_id=j.id) }}">
+            {{ csrf(csrf_token()) }}
+            <button class="btn" name="status" value="{{ next }}">{{ next.replace('_', ' ')|title }}</button>
+          </form>
+          {% endfor %}
+          {% if j.status == 'ready' %}
+            <a class="btn" target="_blank" rel="noopener" href="https://wa.me/{{ j.phone }}?text={{ ('Hello ' ~ j.customer ~ ', your ' ~ j.service ~ ' is ready for collection at ' ~ biz.business_name ~ '.')|urlencode }}">WhatsApp</a>
+            {% if user.role != 'attendant' %}<a class="btn primary" href="{{ url_for('pos.screen', job_id=j.id) }}">Bill & collect</a>{% endif %}
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="muted">No jobs.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

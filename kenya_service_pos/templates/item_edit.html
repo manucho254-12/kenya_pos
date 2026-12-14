@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field %}
+{% block title %}Edit {{ item.name }}{% endblock %}
+{% block content %}
+<h1>Edit {{ item.kind }}</h1>
+<form method="post" class="card stack narrow">
+  {{ csrf(csrf_token()) }}
+  {{ field('Name', 'name', value=item.name, required=true) }}
+  {{ field('Category', 'category', value=item.category, required=true) }}
+  {{ field('Selling price (KES)', 'price', 'number', value=item.price, required=true, step='0.01') }}
+  {{ field('Cost (KES)', 'cost', 'number', value=item.cost, step='0.01') }}
+  {{ field('Reorder level', 'reorder_level', 'number', value=item.reorder_level, step='0.01') }}
+  {{ field('Minutes', 'duration_minutes', 'number', value=item.duration_minutes, step='1') }}
+  <label class="check"><input type="checkbox" name="active" {{ 'checked' if item.active }}> Available for sale</label>
+  <button class="btn primary">Save</button>
+</form>
+{% endblock %}
